@@ -10,102 +10,108 @@ const icons: Record<string, string> = {
   continuous: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g transform="translate(-1.3 0)"><path d="M12.6 21.4c-.4-4.4.1-7.7 1.6-10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M14.2 11.4c-.8-2.7.1-5.1 2.6-7 1.5-1.1 3.2-1.5 3.7-1 .5.5.2 2.2-.7 3.9-1.4 2.6-3.3 4-5.6 4.1z" fill="currentColor"/><path d="M12.7 13.8c-2.1.4-4-.3-5.6-2-1.2-1.3-1.8-2.9-1.3-3.4.5-.5 2.2-.1 3.8.9 2.2 1.3 3.4 2.9 3.6 4.5z" fill="currentColor"/></g></svg>`,
   quality: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21S3 15.5 3 9.5C3 6.4 5.4 4 8.4 4c1.5 0 2.8.7 3.6 1.7C12.8 4.7 14.1 4 15.6 4 18.6 4 21 6.4 21 9.5c0 6-9 11.5-9 11.5z"/></svg>`,
 };
-const colors = ["#fde4b8", "#f9c79b", "#eba3b3", "#c4b0dc"];
+const colors = ["#f9c79b", "#eba3b3", "#c4b0dc", "#f4a98c"];
 ---
 
-<section id="work-ethic" class="frame">
-  <div class="card ethic">
-    <header class="ethic__head reveal">
-      <p class="eyebrow ethic__eyebrow">Work ethic</p>
-      <h2 class="h2">{workEthic.title}</h2>
-      <p class="ethic__subtitle">{workEthic.subtitle}</p>
-    </header>
+<section id="work-ethic" class="section ethic">
+  <header class="ethic__head reveal">
+    <p class="eyebrow">Work ethic</p>
+    <h2 class="h2">{workEthic.title}</h2>
+    <p class="ethic__subtitle">{workEthic.subtitle}</p>
+  </header>
 
-    <div class="ethic__side reveal">
-      {workEthic.paras.map((p) => <p>{p}</p>)}
-      <div class="ethic__cta">
-        <a href={site.phoneHref} class="pill pill--light">Let's call <span class="pill__icon"><Arrow /></span></a>
-        <a href={url("/about-me/")} class="pill">About me <span class="pill__icon"><Arrow /></span></a>
-      </div>
+  <div class="ethic__side reveal">
+    {workEthic.paras.map((p) => <p>{p}</p>)}
+    <div class="ethic__cta">
+      <a href={site.phoneHref} class="pill pill--dark">Let's call <span class="pill__icon"><Arrow /></span></a>
+      <a href={url("/about-me/")} class="pill">About me <span class="pill__icon"><Arrow /></span></a>
     </div>
+  </div>
 
-    <div class="ethic__grid">
-      {workEthic.cards.map((c, i) => (
-        <article class={`ecard ecard--${i}`} style={`--c:${colors[i]}`}>
-          <span class="ecard__icon" set:html={icons[c.key]}></span>
-          <h3 class="ecard__title">{c.title}</h3>
-          <p class="ecard__text">{c.text}</p>
-        </article>
-      ))}
-    </div>
+  <div class="ethic__grid">
+    {workEthic.cards.map((c, i) => (
+      <article class="ecard reveal" style={`--c:${colors[i]}; --i:${i}`}>
+        <span class="ecard__icon"><span set:html={icons[c.key]}></span></span>
+        <h3 class="ecard__title">{c.title}</h3>
+        <p class="ecard__text">{c.text}</p>
+      </article>
+    ))}
   </div>
 </section>
 
 <style>
   .ethic {
-    background: var(--dusk);
-    color: var(--on-dusk);
-    padding: clamp(48px, 8vw, 120px) var(--pad);
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: clamp(32px, 5vw, 64px) clamp(32px, 6vw, 96px);
   }
   .ethic__head { display: grid; gap: 16px; align-content: start; }
-  .ethic__eyebrow { color: var(--apricot); }
-  .ethic__subtitle { font-size: clamp(1.1rem, 1.6vw, 1.35rem); opacity: .85; max-width: 36ch; }
-  .ethic__side { display: grid; gap: 20px; align-content: end; opacity: .85; max-width: 48ch; }
+  .ethic__subtitle { font-size: clamp(1.1rem, 1.6vw, 1.35rem); color: var(--ink-soft); max-width: 36ch; }
+  .ethic__side { display: grid; gap: 20px; align-content: end; color: var(--ink-soft); max-width: 48ch; }
 
   .ethic__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
   .pill {
     display: inline-flex; align-items: center; gap: 12px;
     min-height: 48px; padding: 6px 6px 6px 22px; border-radius: 999px;
-    border: 1.5px solid rgba(251, 238, 227, .35); font-weight: 600;
-    transition: background .3s ease, color .3s ease;
+    border: 1.5px solid rgba(58, 40, 54, .2); color: var(--ink); font-weight: 600;
+    transition: background .3s ease, color .3s ease, border-color .3s ease;
   }
-  .pill:hover { background: var(--on-dusk); color: var(--dusk); }
-  .pill--light { background: var(--on-dusk); color: var(--dusk); border-color: var(--on-dusk); }
-  .pill--light:hover { background: var(--apricot); border-color: var(--apricot); }
-  .pill__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--dusk); color: var(--on-dusk); }
+  .pill:hover { background: var(--sand); }
+  .pill--dark { background: var(--dusk); color: var(--cream); border-color: var(--dusk); }
+  .pill--dark:hover { background: var(--dusk-2); }
+  .pill__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--cream); color: var(--dusk); }
+  .pill:not(.pill--dark) .pill__icon { background: var(--dusk); color: var(--cream); }
   .pill__icon :global(svg) { width: 45%; height: 45%; }
 
-  /* Bento : 2 grandes + 2 petites, en quinconce */
+  /* 4 cartes en escalier */
   .ethic__grid {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 16px;
+    align-items: start;
   }
   .ecard {
-    position: relative;
-    display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
-    min-height: 280px;
-    padding: clamp(24px, 3vw, 36px);
+    display: flex; flex-direction: column; gap: 12px;
+    padding: clamp(24px, 2.6vw, 34px);
+    min-height: 320px;
     border-radius: var(--radius);
+    background: #fffaf4;
+    border: 1px solid rgba(58, 40, 54, .08);
+    transition: background .4s ease, transform .4s cubic-bezier(.2, .7, .2, 1), box-shadow .4s ease;
+  }
+  .ecard:nth-child(even) { margin-top: 48px; }
+  .ecard:hover {
+    background: color-mix(in srgb, var(--c) 35%, #fffaf4);
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--c) 90%, #3a2836);
+  }
+
+  /* Icône dans une pastille : grossit et penche au survol */
+  .ecard__icon {
+    display: grid; place-items: center;
+    width: 72px; height: 72px; margin-bottom: auto;
+    border-radius: 50%;
     background: var(--c);
-    color: var(--ink);
-    overflow: hidden;
-    transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+    color: var(--dusk);
+    transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
   }
-  .ecard::before {
-    content: ""; position: absolute; inset: 0; z-index: 0;
-    background: var(--sunset); opacity: 0; transition: opacity .4s ease;
-  }
-  .ecard > :not(.ecard__icon) { position: relative; }
-  .ecard__icon { z-index: 1; }
-  .ecard:hover { transform: translateY(-6px) rotate(-.4deg); }
-  .ecard:hover::before { opacity: 1; }
-  .ecard--0 { grid-column: 1 / 6; }
-  .ecard--1 { grid-column: 6 / 13; }
-  .ecard--2 { grid-column: 1 / 8; }
-  .ecard--3 { grid-column: 8 / 13; }
-
-  .ecard__icon { position: absolute; top: clamp(24px, 3vw, 36px); right: clamp(24px, 3vw, 36px); width: 44px; height: 44px; color: var(--dusk); }
+  .ecard__icon > span { width: 34px; height: 34px; display: block; }
   .ecard__icon :global(svg) { width: 100%; height: 100%; display: block; }
-  .ecard__title { font-size: clamp(1.4rem, 2.2vw, 2rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
-  .ecard__text { font-size: 16px; max-width: 42ch; opacity: .85; }
+  .ecard:hover .ecard__icon { transform: scale(1.18) rotate(-8deg); }
 
+  .ecard__title { font-size: clamp(1.3rem, 1.8vw, 1.6rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; margin-top: 32px; }
+  .ecard__text { font-size: 16px; color: var(--ink-soft); }
+
+  @media (max-width: 1100px) {
+    .ethic__grid { grid-template-columns: 1fr 1fr; }
+  }
   @media (max-width: 860px) {
     .ethic { grid-template-columns: 1fr; }
-    .ecard { grid-column: 1 / -1 !important; min-height: 220px; }
+  }
+  @media (max-width: 560px) {
+    .ethic__grid { grid-template-columns: 1fr; }
+    .ecard:nth-child(even) { margin-top: 0; }
+    .ecard { min-height: 0; }
   }
 </style>

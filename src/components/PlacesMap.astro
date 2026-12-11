@@ -1,132 +1,182 @@
 ---
-// Carte « en pointillés » de l'Atlantique Nord, calculée au build (aucun JS
-// côté visiteur) : chaque point = un morceau de terre. Les pins numérotés
-// suivent le trajet de Laura, reliés par des arcs en pointillés.
-import { geoMercator, geoContains } from "d3-geo";
+// Carte du monde « en pointillés », calculée au build (aucun JS côté
+// visiteur). Chaque point = un morceau de terre ; les pays où Laura a vécu
+// ou travaillé sont colorés, ses villes marquées et reliées par des arcs.
+import { geoNaturalEarth1, geoMercator, geoContains } from "d3-geo";
 import { feature } from "topojson-client";
-import land110 from "world-atlas/land-110m.json";
+import countries110 from "world-atlas/countries-110m.json";
 import { places } from "../data/content";
 
 const W = 1000;
-const H = 560;
-const STEP = 11; // espacement des points (px)
+const H = 500;
+const STEP = 7.5; // espacement des points (px)
 
-// Cadre géographique : des Grands Lacs à l'Europe de l'Ouest.
-const frame = {
-  type: "Feature" as const,
-  properties: {},
-  geometry: {
-    type: "MultiPoint" as const,
-    coordinates: [[-92, 36], [10, 36], [-92, 57], [10, 57]],
-  },
+// Couleur par pays (nom tel que dans world-atlas → couleur sunset)
+const highlight: Record<string, { label: string; color: string }> = {
+  France: { label: "France", color: "#f08a6c" },
+  Spain: { label: "Spain", color: "#f2b04f" },
+  "United Kingdom": { label: "United Kingdom", color: "#d97a9a" },
+  "United States of America": { label: "United States", color: "#9b7fc4" },
 };
-const projection = geoMercator().fitExtent([[20, 20], [W - 20, H - 20]], frame);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const land = feature(land110 as any, (land110 as any).objects.land) as any;
+const world = feature(countries110 as any, (countries110 as any).objects.countries) as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const features: any[] = world.features.filter((f: any) => f.properties.name !== "Antarctica");
 
-const dots: { x: number; y: number }[] = [];
+// Monde entier sauf l'Antarctique
+const projection = geoNaturalEarth1().fitExtent(
+  [[4, 4], [W - 4, H - 4]],
+  { type: "FeatureCollection", features } as never
+);
+
+const dots: { x: number; y: number; c?: string }[] = [];
 for (let y = STEP / 2; y < H; y += STEP) {
   for (let x = STEP / 2; x < W; x += STEP) {
     const ll = projection.invert!([x, y]);
-    if (ll && geoContains(land, ll)) dots.push({ x, y });
+    if (!ll) continue;
+    const f = features.find((f) => geoContains(f, ll));
+    if (!f) continue;
+    const h = highlight[f.properties.name];
+    // Guyane, Alaska, Hawaï : on ne colore que la partie « principale »
+    const name = f.properties.name;
+    const off = (name === "France" && ll[0] < -20) || (name === "United States of America" && (ll[0] < -130 || ll[0] > 0));
+    const c = h && !off ? h.color : undefined;
+    dots.push({ x, y, c });
   }
 }
 
-const pins = places.map((p, i) => {
+const cities = places.map((p) => {
   const [x, y] = projection([p.lon, p.lat])!;
-  return { ...p, x, y, n: i + 1 };
+  const h = Object.values(highlight).find((v) => v.label === p.country);
+  return { ...p, x, y, color: h?.color ?? "#4d3650", europe: p.lon > -20 };
 });
 
-// Arc courbe entre deux pins (bombé vers le haut, plus haut si c'est loin)
-const arcs = pins.slice(1).map((b, i) => {
-  const a = pins[i];
-  const mx = (a.x + b.x) / 2;
-  const dist = Math.hypot(b.x - a.x, b.y - a.y);
-  const my = (a.y + b.y) / 2 - Math.max(20, dist * 0.35);
-  return `M${a.x.toFixed(1)},${a.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`;
+// --- Loupe sur l'Europe (trop petite à l'échelle du monde) ---
+const LENS = { cx: 385, cy: 190, r: 72 };
+const lensProj = geoMercator().fitExtent(
+  [[LENS.cx - LENS.r, LENS.cy - LENS.r], [LENS.cx + LENS.r, LENS.cy + LENS.r]],
+  { type: "MultiPoint", coordinates: [[-9, 41], [6, 41], [-9, 54], [6, 54]] } as never
+);
+const LSTEP = 4.2;
+const lensDots: { x: number; y: number; c?: string }[] = [];
+for (let y = LENS.cy - LENS.r; y < LENS.cy + LENS.r; y += LSTEP) {
+  for (let x = LENS.cx - LENS.r; x < LENS.cx + LENS.r; x += LSTEP) {
+    if (Math.hypot(x - LENS.cx, y - LENS.cy) > LENS.r - 3) continue;
+    const ll = lensProj.invert!([x, y]);
+    if (!ll) continue;
+    const f = features.find((f) => geoContains(f, ll));
+    if (f) lensDots.push({ x, y, c: highlight[f.properties.name]?.color });
+  }
+}
+const lensCities = cities.filter((c) => c.europe).map((c) => {
+  const [x, y] = lensProj([c.lon, c.lat])!;
+  return { ...c, lx: x, ly: y };
 });
+const europeCenter = projection([0, 47])!;
+
+// Un seul grand arc Europe → États-Unis
+const paris = cities.find((c) => c.city === "Paris")!;
+const us = cities.find((c) => c.country === "United States")!;
+const mx = (paris.x + us.x) / 2;
+const arc = `M${paris.x.toFixed(1)},${paris.y.toFixed(1)} Q${mx.toFixed(1)},${(Math.min(paris.y, us.y) - 90).toFixed(1)} ${us.x.toFixed(1)},${us.y.toFixed(1)}`;
+
+// Légende : un groupe par pays, avec ses villes
+const legend = Object.values(highlight).map((h) => ({
+  ...h,
+  cities: places.filter((p) => p.country === h.label),
+}));
 ---
 
 <div class="pmap">
   <div class="pmap__canvas">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Map of the places Laura has lived and worked: ${places.map((p) => `${p.city}, ${p.country}`).join("; ")}`}>
-      <defs>
-        <linearGradient id="arc-grad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#f4a98c" />
-          <stop offset="1" stop-color="#9b7fc4" />
-        </linearGradient>
-      </defs>
-      <g class="pmap__land">
-        {dots.map((d) => <circle cx={d.x} cy={d.y} r="3" />)}
-      </g>
-      <g class="pmap__arcs">
-        {arcs.map((d, i) => <path d={d} style={`--i:${i}`} />)}
-      </g>
-      <g class="pmap__pins">
-        {pins.map((p) => (
-          <g transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`} style={`--i:${p.n}`}>
-            <circle class="pmap__halo" r="20" />
-            <circle class="pmap__dot" r="14" />
-            <text y="5">{p.n}</text>
-          </g>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`World map highlighting ${legend.map((l) => l.label).join(", ")}`}>
+      <g>
+        {dots.map((d) => (
+          <circle cx={d.x} cy={d.y} r={d.c ? 3 : 2.3} fill={d.c ?? "#c9a9a6"} opacity={d.c ? 1 : 0.45} />
         ))}
       </g>
+      <path class="pmap__arc" d={arc} />
+      {cities.filter((c) => !c.europe).map((c, i) => (
+        <g transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`} style={`--i:${i}`}>
+          <circle class="pmap__halo" r="9" fill={c.color} />
+          <circle r="4" fill="#fffaf4" stroke="#4d3650" stroke-width="2" />
+        </g>
+      ))}
+
+      <!-- Loupe Europe -->
+      <circle cx={europeCenter[0]} cy={europeCenter[1]} r="16" class="pmap__focus" />
+      <line class="pmap__link"
+        x1={europeCenter[0] - 12} y1={europeCenter[1] + 10}
+        x2={LENS.cx + LENS.r * 0.7} y2={LENS.cy - LENS.r * 0.7} />
+      <defs>
+        <clipPath id="lens-clip"><circle cx={LENS.cx} cy={LENS.cy} r={LENS.r} /></clipPath>
+      </defs>
+      <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r + 4} class="pmap__lens-ring" />
+      <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r} class="pmap__lens-bg" />
+      <g clip-path="url(#lens-clip)">
+        {lensDots.map((d) => (
+          <circle cx={d.x} cy={d.y} r={d.c ? 1.8 : 1.4} fill={d.c ?? "#c9a9a6"} opacity={d.c ? 1 : 0.5} />
+        ))}
+      </g>
+      {lensCities.map((c, i) => (
+        <g transform={`translate(${c.lx.toFixed(1)} ${c.ly.toFixed(1)})`} style={`--i:${i}`}>
+          <circle class="pmap__halo" r="6" fill={c.color} />
+          <circle r="3" fill="#fffaf4" stroke="#4d3650" stroke-width="1.5" />
+          <text class="pmap__label" x={c.city === "Santander" ? -6 : 6} y="3.5" text-anchor={c.city === "Santander" ? "end" : "start"}>{c.city}</text>
+        </g>
+      ))}
     </svg>
   </div>
 
-  <ol class="pmap__list">
-    {pins.map((p) => (
-      <li>
-        <span class="pmap__num">{p.n}</span>
+  <ul class="pmap__legend">
+    {legend.map((l) => (
+      <li style={`--c:${l.color}`}>
+        <span class="pmap__swatch" aria-hidden="true"></span>
         <div>
-          <p class="pmap__city">{p.city} <span>· {p.country}</span></p>
-          <p class="pmap__what">{p.what}</p>
+          <p class="pmap__country">{l.label}</p>
+          {l.cities.map((c) => <p class="pmap__city"><strong>{c.city}</strong> · {c.what}</p>)}
         </div>
       </li>
     ))}
-  </ol>
+  </ul>
 </div>
 
 <style>
-  .pmap {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: clamp(20px, 3vw, 40px);
-    align-items: center;
-  }
+  .pmap { display: grid; gap: clamp(24px, 4vw, 48px); }
   .pmap__canvas {
     border-radius: var(--radius);
-    background: linear-gradient(160deg, #fde9cc 0%, #fbd9cb 50%, #e9dcf0 100%);
-    padding: clamp(8px, 2vw, 24px);
+    background: linear-gradient(160deg, #fdf0e0 0%, #fbe3da 55%, #efe5f4 100%);
+    padding: clamp(12px, 3vw, 40px);
   }
   .pmap__canvas svg { width: 100%; height: auto; display: block; overflow: visible; }
 
-  .pmap__land circle { fill: #d98f8a; opacity: .75; }
-
-  .pmap__arcs path {
-    fill: none; stroke: url(#arc-grad); stroke-width: 2.4;
-    stroke-linecap: round; stroke-dasharray: 2 7;
+  .pmap__arc {
+    fill: none; stroke: var(--dusk); stroke-width: 1.6; opacity: .6;
+    stroke-linecap: round; stroke-dasharray: 2 6;
     animation: travel 1.4s linear infinite;
   }
-  @keyframes travel { to { stroke-dashoffset: -18; } }
+  @keyframes travel { to { stroke-dashoffset: -16; } }
 
-  .pmap__dot { fill: var(--dusk); }
-  .pmap__halo { fill: var(--peach); opacity: .5; transform-box: fill-box; transform-origin: center; animation: pulse 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * .3s); }
-  @keyframes pulse { 50% { transform: scale(1.35); opacity: .15; } }
-  .pmap__pins text { fill: var(--cream); font: 600 15px var(--font); text-anchor: middle; }
+  .pmap__focus { fill: none; stroke: var(--dusk); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .pmap__link { stroke: var(--dusk); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .7; }
+  .pmap__lens-ring { fill: none; stroke: var(--dusk); stroke-width: 1.5; }
+  .pmap__lens-bg { fill: #fffaf4; }
+  .pmap__label { font: 600 9.5px var(--font); fill: var(--dusk); paint-order: stroke; stroke: #fffaf4; stroke-width: 3px; }
 
-  .pmap__list { display: grid; gap: 14px; }
-  .pmap__list li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
-  .pmap__num {
-    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-    background: var(--dusk); color: var(--cream); font-size: 13px; font-weight: 600;
+  .pmap__halo { opacity: .35; transform-box: fill-box; transform-origin: center; animation: pulse 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * .35s); }
+  @keyframes pulse { 50% { transform: scale(1.6); opacity: .1; } }
+
+  .pmap__legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .pmap__legend li {
+    display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start;
+    padding: 20px; border-radius: var(--radius); background: var(--sand);
   }
-  .pmap__city { font-weight: 600; font-size: 1.1rem; letter-spacing: -0.02em; }
-  .pmap__city span { font-weight: 400; color: var(--ink-soft); }
-  .pmap__what { color: var(--ink-soft); font-size: 15px; }
+  .pmap__swatch { width: 14px; height: 14px; margin-top: 5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 25%, transparent); }
+  .pmap__country { font-weight: 600; font-size: 1.15rem; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .pmap__city { color: var(--ink-soft); font-size: 15px; }
+  .pmap__city strong { color: var(--ink); font-weight: 500; }
 
-  @media (max-width: 860px) {
-    .pmap { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 960px) { .pmap__legend { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .pmap__legend { grid-template-columns: 1fr; } }
 </style>

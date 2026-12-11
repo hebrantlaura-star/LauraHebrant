@@ -10,7 +10,7 @@ import { site, intro } from "../data/content";
       <ul class="intro__nav" aria-label="Contact">
         <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
         <li><a href={site.phoneHref}>{site.phone}</a></li>
-        {site.socials.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
+        {site.socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
       </ul>
       <div class="intro__bio">
         {intro.map((p) => <p>{p}</p>)}

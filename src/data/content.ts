@@ -18,7 +18,7 @@ export const site = {
   phone: "+33 6 85 60 49 74",
   phoneHref: "tel:+33685604974",
   socials: [
-    { label: "LinkedIn", href: "#" }, // À COMPLÉTER : URL LinkedIn
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/laura-ht/" },
   ],
 };
 
@@ -114,6 +114,7 @@ export const education = [
     school: "London Metropolitan University · Cesine Business & Design School",
     place: "Santander, Spain",
     period: "2023 – 2024",
+    icon: "globe",
     note: "Thesis: how media and geopolitics shape students' career aspirations",
   },
   {
@@ -121,6 +122,7 @@ export const education = [
     school: "Université Paul Sabatier · Toulouse III",
     place: "Toulouse, France",
     period: "2020 – 2022",
+    icon: "chart",
     note: "Accounting, statistics, negotiation, e-marketing, psychology",
   },
   {
@@ -128,15 +130,16 @@ export const education = [
     school: "Université Jean Jaurès · Toulouse II",
     place: "Toulouse, France",
     period: "2019",
+    icon: "speech",
     note: "Linguistics, translation, marketing & management",
   },
 ];
 
-// --- Toolkit (« What's in my backpack? ») ---
+// --- Toolkit : ses compétences, rangées par « poche » ---
 // Une poche = une catégorie. À COMPLÉTER avec ses outils actuels (CoStar…).
 export const toolkit = {
-  title: "What's in my backpack?",
-  intro: "The skills and tools I carry from one job, one country and one team to the next.",
+  title: "Packed for any terrain",
+  intro: "From cold calls to conservation fieldwork, from a car dealership in Lyon to CoStar's launch in France: everything I've picked up across four countries, sorted by pocket.",
   pockets: [
     {
       title: "Research & data",

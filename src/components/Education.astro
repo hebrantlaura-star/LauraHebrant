@@ -1,5 +1,13 @@
 ---
 import { education } from "../data/content";
+
+// Une icône par diplôme (globe = international, graphique = commerce, bulles = langues)
+const icons: Record<string, string> = {
+  globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>`,
+  chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><path d="m4 7 6-3 6 6 5-4" opacity=".55"/></svg>`,
+  speech: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M18 9h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-4-3h-3a2 2 0 0 1-2-2"/></svg>`,
+};
+const colors = ["#c4b0dc", "#f9c79b", "#eba3b3"];
 ---
 
 <section id="education" class="section edu">
@@ -9,8 +17,10 @@ import { education } from "../data/content";
   </div>
 
   <ol class="edu__list">
-    {education.map((d) => (
-      <li class="edu__item reveal">
+    {education.map((d, i) => (
+      <li class="edu__item reveal" style={`--c:${colors[i % colors.length]}`}>
+        <span class="edu__year" aria-hidden="true">{d.period.slice(-4)}</span>
+        <span class="edu__icon" set:html={icons[d.icon]}></span>
         <p class="edu__period">{d.period} · {d.place}</p>
         <h3 class="edu__degree">{d.degree}</h3>
         <p class="edu__school">{d.school}</p>
@@ -25,8 +35,26 @@ import { education } from "../data/content";
   .edu { display: grid; gap: clamp(40px, 6vw, 80px); }
   .edu__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .edu__item {
+    position: relative; overflow: hidden;
     display: grid; align-content: start; gap: 10px;
-    padding: 28px; border-radius: var(--radius); background: var(--sand);
+    padding: 28px; border-radius: var(--radius);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 30%, var(--sand)) 0%, var(--sand) 60%);
+    transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+  }
+  .edu__item:hover { transform: translateY(-4px); }
+  .edu__item > :not(.edu__year) { position: relative; }
+  .edu__icon {
+    display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px;
+    border-radius: 16px; background: var(--c); color: var(--dusk);
+    transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .edu__icon :global(svg) { width: 28px; height: 28px; }
+  .edu__item:hover .edu__icon { transform: scale(1.12) rotate(-6deg); }
+  /* Grande année en filigrane */
+  .edu__year {
+    position: absolute; right: -6px; top: -14px;
+    font-size: 6.5rem; font-weight: 700; letter-spacing: -0.06em; line-height: 1;
+    color: var(--c); opacity: .35; pointer-events: none;
   }
   .edu__period { font-size: 14px; color: var(--ink-soft); }
   .edu__degree { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }

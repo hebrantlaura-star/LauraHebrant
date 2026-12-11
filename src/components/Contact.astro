@@ -4,23 +4,38 @@ import { site, contact } from "../data/content";
 import { url } from "../lib/url";
 ---
 
-<footer id="contact" class="frame">
-  <div class="card contact">
-    <img class="contact__photo" src={url("/photos/laura-3.webp")} alt="" loading="lazy" />
-    <div class="contact__tint" aria-hidden="true"></div>
+<!-- Bloc contact : rectangle crépuscule, Laura détourée qui « sort » par le haut -->
+<footer id="contact" class="frame contact-wrap">
+  <div class="contact">
+    <div class="contact__glow" aria-hidden="true"></div>
 
     <div class="contact__body">
       <h2 class="contact__title display reveal">{contact.title}</h2>
       <p class="contact__text">{contact.text}</p>
-      <a class="contact__mail" href={`mailto:${site.email}`}>
-        <span>{site.email}</span>
-        <span class="arrow-btn"><Arrow /></span>
-      </a>
+      <ul class="contact__links">
+        <li>
+          <a class="contact__mail" href={`mailto:${site.email}`}>
+            <span>{site.email}</span>
+            <span class="arrow-btn"><Arrow /></span>
+          </a>
+        </li>
+        <li><a class="contact__line" href={site.phoneHref}>{site.phone}</a></li>
+      </ul>
     </div>
+
+    <img
+      class="contact__photo"
+      src={url("/photos/laura-cutout.webp")}
+      alt=""
+      width="489"
+      height="882"
+      loading="lazy"
+    />
 
     <div class="contact__foot">
       <p>© {new Date().getFullYear()} {site.name} · {site.location}</p>
       <ul>
+        <li><a href={url("/about-me/")} class="link-underline">About me</a></li>
         {site.socials.map((s) => <li><a href={s.href} class="link-underline">{s.label}</a></li>)}
       </ul>
     </div>
@@ -28,37 +43,75 @@ import { url } from "../lib/url";
 </footer>
 
 <style>
+  .contact-wrap { padding-top: clamp(120px, 14vw, 220px); }
+
   .contact {
-    min-height: min(85svh, 860px);
-    padding: var(--pad);
+    position: relative;
+    max-width: var(--max);
+    margin: 0 auto var(--frame);
+    border-radius: var(--radius);
+    background: var(--dusk);
     color: var(--on-dusk);
-    display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
+    padding: var(--pad);
+    min-height: min(70svh, 640px);
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 40px;
     isolation: isolate;
+    /* La photo peut dépasser par le haut, mais reste coupée en bas et sur les côtés */
+    clip-path: inset(-60% 0 0 0 round 0 0 var(--radius) var(--radius));
   }
-  .contact__photo {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; object-position: 60% 30%; z-index: -2;
+  /* Halo sunset derrière Laura */
+  .contact__glow {
+    position: absolute; z-index: -1; inset: 0;
+    border-radius: inherit; overflow: hidden;
+    background:
+      radial-gradient(45% 70% at 78% 100%, rgba(244, 169, 140, .55), transparent 70%),
+      radial-gradient(35% 50% at 95% 30%, rgba(196, 176, 220, .35), transparent 70%);
   }
-  .contact__tint {
-    position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(90deg, rgba(77, 54, 80, .92) 0%, rgba(77, 54, 80, .7) 45%, rgba(235, 163, 179, .25) 100%);
-  }
-  .contact__body { display: grid; gap: 24px; max-width: 640px; }
+
+  .contact__body { display: grid; gap: 24px; align-content: center; }
   .contact__title {
-    font-size: clamp(4rem, 12vw, 11rem);
+    font-size: clamp(4rem, 10vw, 9.5rem);
     background: var(--sunset);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .contact__text { font-size: clamp(1.1rem, 1.8vw, 1.4rem); max-width: 32ch; }
+  .contact__text { font-size: clamp(1.1rem, 1.8vw, 1.4rem); max-width: 32ch; opacity: .9; }
+  .contact__links { display: grid; gap: 8px; }
   .contact__mail {
-    display: inline-flex; align-items: center; gap: 16px; justify-self: start;
+    display: inline-flex; align-items: center; gap: 16px;
     font-size: clamp(1.1rem, 2vw, 1.6rem); font-weight: 600; letter-spacing: -0.02em;
-    word-break: break-all;
+    overflow-wrap: anywhere;
   }
   .contact__mail:hover .arrow-btn { transform: rotate(45deg); }
+  .contact__line { display: inline-block; padding: 10px 0; opacity: .8; }
+
+  .contact__photo {
+    position: absolute;
+    right: clamp(0px, 6vw, 120px);
+    bottom: 0;
+    height: calc(100% + clamp(110px, 13vw, 200px));
+    width: auto;
+    z-index: 0;
+    pointer-events: none;
+  }
+
   .contact__foot {
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    grid-column: 1 / 2;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px;
     font-size: 15px; opacity: .85;
   }
+  .contact__foot ul { display: flex; gap: 20px; }
   .contact__foot a { display: inline-block; padding: 10px 0; }
+
+  @media (max-width: 860px) {
+    .contact { grid-template-columns: 1fr; padding-top: 58vw; }
+    .contact__photo {
+      right: 50%; transform: translateX(50%); height: auto; width: 46vw; bottom: auto; top: -26vw;
+      -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 98%);
+      mask-image: linear-gradient(180deg, #000 70%, transparent 98%);
+    }
+    .contact__foot { grid-column: 1; }
+  }
 </style>
