@@ -1,0 +1,155 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Arrow from "../components/Arrow.astro";
+import PlacesMap from "../components/PlacesMap.astro";
+import Contact from "../components/Contact.astro";
+import { site, aboutPage, places, interests } from "../data/content";
+import { url } from "../lib/url";
+---
+
+<Layout title={`About me · ${site.name}`} description={aboutPage.lead}>
+  <header class="ah">
+    <div class="ah__bg" aria-hidden="true"></div>
+    <nav class="ah__nav" aria-label="Main">
+      <a href={url("/")} class="ah__home">{site.name}</a>
+      <a href={url("/")} class="ah__back"><span class="ah__back-arrow"><Arrow /></span> Home</a>
+    </nav>
+
+    <div class="ah__body">
+      <h1 class="ah__title display">{aboutPage.title}</h1>
+      <p class="ah__lead">{aboutPage.lead}</p>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Son histoire -->
+    <section class="section story">
+      <img class="story__photo reveal" src={url("/photos/laura-2.webp")} alt="Portrait of Laura Hebrant" loading="lazy" />
+      <div class="story__text reveal">
+        <p class="eyebrow">My story</p>
+        {aboutPage.story.map((p) => <p>{p}</p>)}
+        <ul class="chips">
+          {interests.map((i) => <li>{i}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Plongée -->
+    <section class="frame">
+      <div class="card dive">
+        <div class="dive__bubbles" aria-hidden="true">
+          {Array.from({ length: 14 }, (_, i) => <span style={`--i:${i}`}></span>)}
+        </div>
+        <div class="dive__head reveal">
+          <p class="eyebrow dive__eyebrow">Freediving</p>
+          <h2 class="h2">{aboutPage.diving.title}</h2>
+        </div>
+        <div class="dive__text reveal">
+          {aboutPage.diving.text.map((p) => <p>{p}</p>)}
+        </div>
+        <ul class="dive__passions">
+          {aboutPage.passions.map((p) => (
+            <li class="reveal">
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Carte -->
+    <section class="section places">
+      <div class="places__head reveal">
+        <p class="eyebrow">Around the world</p>
+        <h2 class="h2">{places.length} cities, 4 countries,<br />one suitcase</h2>
+      </div>
+      <PlacesMap />
+    </section>
+  </main>
+
+  <Contact />
+</Layout>
+
+<style>
+  /* --- En-tête : même fond sunset que la home, sans bloc --- */
+  .ah { position: relative; min-height: 70svh; display: flex; flex-direction: column; justify-content: space-between; padding: var(--pad); isolation: isolate; overflow: hidden; }
+  .ah__bg {
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(60% 70% at 15% 10%, var(--apricot), transparent 70%),
+      radial-gradient(50% 60% at 85% 30%, var(--rose), transparent 70%),
+      radial-gradient(60% 60% at 50% 100%, var(--lilac), transparent 70%),
+      #fde9d2;
+    background-size: 140% 140%;
+    animation: shift 20s ease-in-out infinite alternate;
+  }
+  .ah__bg::after { content: ""; position: absolute; inset: auto 0 0 0; height: 35%; background: linear-gradient(180deg, transparent, var(--cream)); }
+  @keyframes shift { to { background-position: 100% 100%; } }
+
+  .ah__nav { display: flex; justify-content: space-between; align-items: center; }
+  .ah__home { font-weight: 600; padding: 10px 0; }
+  .ah__back { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; min-height: 44px; }
+  .ah__back-arrow { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--dusk); color: var(--cream); transform: rotate(-135deg); }
+  .ah__back-arrow :global(svg) { width: 45%; height: 45%; }
+
+  .ah__body { display: grid; gap: 20px; padding-top: 48px; }
+  .ah__title { font-size: clamp(4rem, 14vw, 13rem); color: var(--dusk); }
+  .ah__lead { font-size: clamp(1.1rem, 2vw, 1.6rem); max-width: 34ch; }
+
+  /* --- Histoire --- */
+  .story { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .story__photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 25%; border-radius: var(--radius); }
+  .story__text { display: grid; gap: 20px; font-size: clamp(1.05rem, 1.5vw, 1.25rem); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chips li { padding: 8px 16px; border-radius: 999px; font-size: 15px; background: var(--sand); }
+  .chips li:nth-child(4n+1) { background: #fde9cc; }
+  .chips li:nth-child(4n+2) { background: #fbd9cb; }
+  .chips li:nth-child(4n+3) { background: #f7d6de; }
+  .chips li:nth-child(4n+4) { background: #e5dcf0; }
+
+  /* --- Plongée : du crépuscule vers les profondeurs --- */
+  .dive {
+    color: var(--on-dusk);
+    background: linear-gradient(180deg, #8f6a9a 0%, var(--dusk) 45%, #2c2140 100%);
+    padding: clamp(56px, 9vw, 140px) var(--pad);
+    display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 64px);
+  }
+  .dive__eyebrow { color: var(--apricot); }
+  .dive__head { display: grid; gap: 16px; align-content: start; }
+  .dive__text { display: grid; gap: 20px; font-size: clamp(1.05rem, 1.5vw, 1.25rem); opacity: .9; align-content: end; }
+  .dive__passions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .dive__passions li {
+    padding: 28px; border-radius: var(--radius);
+    background: rgba(251, 238, 227, .08); border: 1px solid rgba(251, 238, 227, .15);
+    backdrop-filter: blur(6px);
+  }
+  .dive__passions h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.02em; }
+  .dive__passions p { opacity: .75; font-size: 15px; }
+
+  /* Bulles qui remontent */
+  .dive__bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .dive > :not(.dive__bubbles) { position: relative; }
+  .dive__bubbles span {
+    position: absolute; bottom: -20px;
+    left: calc(5% + var(--i) * 6.7%);
+    width: calc(6px + (var(--i) * 3px) % 14px); aspect-ratio: 1;
+    border-radius: 50%; border: 1.5px solid rgba(251, 238, 227, .35);
+    animation: bubble calc(9s + var(--i) * .7s) linear infinite;
+    animation-delay: calc(var(--i) * -1.3s);
+  }
+  @keyframes bubble {
+    to { transform: translate(calc(sin(var(--i)) * 30px), -900px); opacity: 0; }
+  }
+
+  /* --- Carte --- */
+  .places__head { display: grid; gap: 16px; margin-bottom: clamp(32px, 5vw, 64px); }
+
+  @media (max-width: 860px) {
+    .story, .dive { grid-template-columns: 1fr; }
+    .dive__passions { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) {
+    .dive__passions { grid-template-columns: 1fr; }
+  }
+</style>

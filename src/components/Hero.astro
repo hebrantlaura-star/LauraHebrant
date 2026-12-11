@@ -15,6 +15,7 @@ import { url } from "../lib/url";
   </div>
 
   <p class="hero__mark">{site.name}</p>
+  <a class="hero__link" href={url("/about-me/")}>About me</a>
 
   <h1 class="hero__name display">{site.firstName}</h1>
 
@@ -78,6 +79,15 @@ import { url } from "../lib/url";
     position: absolute; top: var(--pad); left: var(--pad);
     font-weight: 600; font-size: 16px; letter-spacing: .02em;
   }
+
+  .hero__link {
+    position: absolute; top: calc(var(--pad) - 12px); right: var(--pad);
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px;
+    border-radius: 999px; border: 1.5px solid rgba(77, 54, 80, .3);
+    font-weight: 600; font-size: 15px;
+    transition: background .3s ease, color .3s ease;
+  }
+  .hero__link:hover { background: var(--dusk); color: var(--cream); }
 
   .hero__name {
     position: absolute;

@@ -1,0 +1,134 @@
+---
+import { toolkit } from "../data/content";
+
+// Une couleur sunset par poche, dans l'ordre.
+const colors = ["#fde4b8", "#f9c79b", "#f4a98c", "#eba3b3", "#c4b0dc"];
+---
+
+<section id="toolkit" class="section toolkit">
+  <header class="toolkit__head reveal">
+    <p class="eyebrow">Toolkit</p>
+    <h2 class="h2">{toolkit.title}</h2>
+    <p class="toolkit__intro">{toolkit.intro}</p>
+  </header>
+
+  <div class="toolkit__bag reveal">
+    <!-- Poches : onglets. Sans JS, tous les panneaux restent visibles. -->
+    <div class="toolkit__pockets" role="tablist" aria-label="Skill categories">
+      {toolkit.pockets.map((p, i) => (
+        <button
+          type="button"
+          class="pocket"
+          role="tab"
+          id={`pocket-${i}`}
+          aria-controls={`pocket-panel-${i}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          style={`--c:${colors[i % colors.length]}`}
+        >
+          <span class="pocket__num">{String(i + 1).padStart(2, "0")}</span>
+          <span class="pocket__title">{p.title}</span>
+          <span class="pocket__count">{p.items.length}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="toolkit__panels">
+      {toolkit.pockets.map((p, i) => (
+        <div
+          class="panel"
+          role="tabpanel"
+          id={`pocket-panel-${i}`}
+          aria-labelledby={`pocket-${i}`}
+          data-active={i === 0 ? "true" : undefined}
+          style={`--c:${colors[i % colors.length]}`}
+        >
+          <p class="panel__title">{p.title}</p>
+          <ul class="panel__items">
+            {p.items.map((it, j) => <li style={`--j:${j}`}>{it}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .toolkit__head { display: grid; gap: 16px; max-width: 760px; margin-bottom: clamp(40px, 6vw, 72px); }
+  .toolkit__intro { color: var(--ink-soft); font-size: clamp(1.05rem, 1.5vw, 1.25rem); max-width: 48ch; }
+
+  .toolkit__bag {
+    display: grid;
+    grid-template-columns: minmax(260px, 5fr) 7fr;
+    gap: clamp(16px, 3vw, 40px);
+    align-items: stretch;
+  }
+
+  /* --- Poches --- */
+  .toolkit__pockets { display: grid; gap: 10px; align-content: start; }
+  .pocket {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+    width: 100%; min-height: 64px; padding: 14px 22px;
+    border: 1.5px solid rgba(58, 40, 54, .12); border-radius: 999px;
+    background: transparent; color: var(--ink);
+    font: inherit; text-align: left; cursor: pointer;
+    transition: background .3s ease, border-color .3s ease, transform .3s ease;
+  }
+  .pocket:hover { border-color: var(--c); transform: translateX(4px); }
+  .pocket[aria-selected="true"] { background: var(--c); border-color: var(--c); }
+  .pocket__num { font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+  .pocket__title { font-size: clamp(1.05rem, 1.5vw, 1.25rem); font-weight: 600; letter-spacing: -0.02em; }
+  .pocket__count {
+    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(255, 255, 255, .6); font-size: 13px; font-weight: 600;
+  }
+
+  /* --- Contenu de la poche --- */
+  .toolkit__panels { display: grid; gap: 16px; }
+  .panel {
+    border-radius: var(--radius);
+    padding: clamp(24px, 4vw, 48px);
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--c) 70%, transparent), transparent 70%),
+      var(--sand);
+  }
+  .panel__title { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 600; letter-spacing: -0.04em; margin-bottom: 24px; }
+  .panel__items { display: flex; flex-wrap: wrap; gap: 10px; }
+  .panel__items li {
+    padding: 10px 18px; border-radius: 999px; background: var(--cream);
+    font-size: 16px; font-weight: 500;
+  }
+
+  /* Avec JS : une seule poche ouverte à la fois, qui remplit la colonne */
+  :global(.js) .toolkit__panels { grid-template-areas: "stack"; }
+  :global(.js) .panel { grid-area: stack; visibility: hidden; opacity: 0; transition: opacity .35s ease; }
+  :global(.js) .panel[data-active] { visibility: visible; opacity: 1; }
+  :global(.js) .panel[data-active] .panel__items li { animation: pop .45s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--j) * 40ms); }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+
+  @media (max-width: 860px) {
+    .toolkit__bag { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>(".pocket"));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>(".panel"));
+
+  function open(i: number, focus = false) {
+    tabs.forEach((t, k) => {
+      t.setAttribute("aria-selected", String(k === i));
+      t.tabIndex = k === i ? 0 : -1;
+    });
+    panels.forEach((p, k) => (k === i ? p.setAttribute("data-active", "") : p.removeAttribute("data-active")));
+    if (focus) tabs[i].focus();
+  }
+
+  tabs.forEach((t, i) => {
+    t.tabIndex = i === 0 ? 0 : -1;
+    t.addEventListener("click", () => open(i));
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); open((i + 1) % tabs.length, true); }
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); open((i - 1 + tabs.length) % tabs.length, true); }
+    });
+  });
+</script>

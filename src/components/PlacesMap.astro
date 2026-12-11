@@ -1,0 +1,132 @@
+---
+// Carte « en pointillés » de l'Atlantique Nord, calculée au build (aucun JS
+// côté visiteur) : chaque point = un morceau de terre. Les pins numérotés
+// suivent le trajet de Laura, reliés par des arcs en pointillés.
+import { geoMercator, geoContains } from "d3-geo";
+import { feature } from "topojson-client";
+import land110 from "world-atlas/land-110m.json";
+import { places } from "../data/content";
+
+const W = 1000;
+const H = 560;
+const STEP = 11; // espacement des points (px)
+
+// Cadre géographique : des Grands Lacs à l'Europe de l'Ouest.
+const frame = {
+  type: "Feature" as const,
+  properties: {},
+  geometry: {
+    type: "MultiPoint" as const,
+    coordinates: [[-92, 36], [10, 36], [-92, 57], [10, 57]],
+  },
+};
+const projection = geoMercator().fitExtent([[20, 20], [W - 20, H - 20]], frame);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const land = feature(land110 as any, (land110 as any).objects.land) as any;
+
+const dots: { x: number; y: number }[] = [];
+for (let y = STEP / 2; y < H; y += STEP) {
+  for (let x = STEP / 2; x < W; x += STEP) {
+    const ll = projection.invert!([x, y]);
+    if (ll && geoContains(land, ll)) dots.push({ x, y });
+  }
+}
+
+const pins = places.map((p, i) => {
+  const [x, y] = projection([p.lon, p.lat])!;
+  return { ...p, x, y, n: i + 1 };
+});
+
+// Arc courbe entre deux pins (bombé vers le haut, plus haut si c'est loin)
+const arcs = pins.slice(1).map((b, i) => {
+  const a = pins[i];
+  const mx = (a.x + b.x) / 2;
+  const dist = Math.hypot(b.x - a.x, b.y - a.y);
+  const my = (a.y + b.y) / 2 - Math.max(20, dist * 0.35);
+  return `M${a.x.toFixed(1)},${a.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`;
+});
+---
+
+<div class="pmap">
+  <div class="pmap__canvas">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Map of the places Laura has lived and worked: ${places.map((p) => `${p.city}, ${p.country}`).join("; ")}`}>
+      <defs>
+        <linearGradient id="arc-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#f4a98c" />
+          <stop offset="1" stop-color="#9b7fc4" />
+        </linearGradient>
+      </defs>
+      <g class="pmap__land">
+        {dots.map((d) => <circle cx={d.x} cy={d.y} r="3" />)}
+      </g>
+      <g class="pmap__arcs">
+        {arcs.map((d, i) => <path d={d} style={`--i:${i}`} />)}
+      </g>
+      <g class="pmap__pins">
+        {pins.map((p) => (
+          <g transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`} style={`--i:${p.n}`}>
+            <circle class="pmap__halo" r="20" />
+            <circle class="pmap__dot" r="14" />
+            <text y="5">{p.n}</text>
+          </g>
+        ))}
+      </g>
+    </svg>
+  </div>
+
+  <ol class="pmap__list">
+    {pins.map((p) => (
+      <li>
+        <span class="pmap__num">{p.n}</span>
+        <div>
+          <p class="pmap__city">{p.city} <span>· {p.country}</span></p>
+          <p class="pmap__what">{p.what}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .pmap {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: clamp(20px, 3vw, 40px);
+    align-items: center;
+  }
+  .pmap__canvas {
+    border-radius: var(--radius);
+    background: linear-gradient(160deg, #fde9cc 0%, #fbd9cb 50%, #e9dcf0 100%);
+    padding: clamp(8px, 2vw, 24px);
+  }
+  .pmap__canvas svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+  .pmap__land circle { fill: #d98f8a; opacity: .75; }
+
+  .pmap__arcs path {
+    fill: none; stroke: url(#arc-grad); stroke-width: 2.4;
+    stroke-linecap: round; stroke-dasharray: 2 7;
+    animation: travel 1.4s linear infinite;
+  }
+  @keyframes travel { to { stroke-dashoffset: -18; } }
+
+  .pmap__dot { fill: var(--dusk); }
+  .pmap__halo { fill: var(--peach); opacity: .5; transform-box: fill-box; transform-origin: center; animation: pulse 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * .3s); }
+  @keyframes pulse { 50% { transform: scale(1.35); opacity: .15; } }
+  .pmap__pins text { fill: var(--cream); font: 600 15px var(--font); text-anchor: middle; }
+
+  .pmap__list { display: grid; gap: 14px; }
+  .pmap__list li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+  .pmap__num {
+    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--dusk); color: var(--cream); font-size: 13px; font-weight: 600;
+  }
+  .pmap__city { font-weight: 600; font-size: 1.1rem; letter-spacing: -0.02em; }
+  .pmap__city span { font-weight: 400; color: var(--ink-soft); }
+  .pmap__what { color: var(--ink-soft); font-size: 15px; }
+
+  @media (max-width: 860px) {
+    .pmap { grid-template-columns: 1fr; }
+  }
+</style>

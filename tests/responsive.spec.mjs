@@ -2,7 +2,7 @@
 // horizontal et des cibles tactiles assez grandes sur mobile.
 import { test, expect } from "@playwright/test";
 
-const PAGES = ["/LauraHebrant/"];
+const PAGES = ["/LauraHebrant/", "/LauraHebrant/about-me/"];
 const CIBLE_MIN = 40;
 
 for (const chemin of PAGES) {
