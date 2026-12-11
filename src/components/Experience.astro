@@ -1,0 +1,55 @@
+---
+import { experience } from "../data/content";
+---
+
+<section id="experience" class="frame">
+  <div class="card exp">
+    <div class="exp__head reveal">
+      <p class="eyebrow">Experience</p>
+      <h2 class="h2">Where I've<br />made things move</h2>
+    </div>
+
+    <ol class="exp__list">
+      {experience.map((e) => (
+        <li class="exp__item reveal">
+          <p class="exp__period">{e.period}</p>
+          <div>
+            <h3 class="exp__role">{e.role}</h3>
+            <p class="exp__org">{e.org} · {e.place}</p>
+          </div>
+          <ul class="exp__points">
+            {e.points.map((p) => <li>{p}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .exp {
+    background: linear-gradient(160deg, #fde9cc 0%, #fbd9cb 45%, #f3d3df 75%, #e5dcf0 100%);
+    padding: clamp(48px, 8vw, 120px) var(--pad);
+  }
+  .exp__head { display: grid; gap: 16px; margin-bottom: clamp(40px, 6vw, 80px); }
+  .exp__head .eyebrow { color: var(--ink); opacity: .6; }
+  .exp__item {
+    display: grid;
+    grid-template-columns: 140px 1.1fr 1.4fr;
+    gap: 24px;
+    padding: 32px 0;
+    border-top: 1px solid rgba(58, 40, 54, .18);
+  }
+  .exp__period { font-weight: 600; }
+  .exp__role { font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+  .exp__org { margin-top: 6px; color: var(--ink-soft); font-size: 16px; }
+  .exp__points { display: grid; gap: 8px; font-size: 16px; }
+  .exp__points li { padding-left: 18px; position: relative; }
+  .exp__points li::before {
+    content: ""; position: absolute; left: 0; top: .6em;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--peach);
+  }
+  @media (max-width: 860px) {
+    .exp__item { grid-template-columns: 1fr; gap: 12px; }
+  }
+</style>

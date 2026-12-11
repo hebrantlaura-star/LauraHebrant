@@ -1,0 +1,65 @@
+---
+import { about, interests } from "../data/content";
+import { url } from "../lib/url";
+---
+
+<section id="about" class="section about">
+  <div class="about__media reveal">
+    <img src={url("/photos/laura-2.webp")} alt="Portrait of Laura Hebrant" loading="lazy" />
+  </div>
+  <div class="about__body reveal">
+    <p class="eyebrow">About</p>
+    <h2 class="h2">{about.title}</h2>
+    {about.text.map((p) => <p class="about__text">{p}</p>)}
+
+    <dl class="about__facts">
+      {about.facts.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <p class="eyebrow">Off the clock</p>
+    <ul class="chips">
+      {interests.map((i) => <li>{i}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: start;
+  }
+  .about__media img {
+    width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%;
+    border-radius: var(--radius);
+  }
+  .about__body { display: grid; gap: 24px; }
+  .about__text { color: var(--ink-soft); max-width: 56ch; }
+  .about__facts {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    margin: 16px 0 24px; padding: 24px 0;
+    border-block: 1px solid rgba(58, 40, 54, .15);
+  }
+  .about__facts dt { font-size: 14px; color: var(--ink-soft); }
+  .about__facts dd { margin: 4px 0 0; font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 600; letter-spacing: -0.03em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li {
+    padding: 8px 16px; border-radius: 999px; font-size: 15px;
+    background: var(--sand);
+  }
+  .chips li:nth-child(4n+1) { background: #fde9cc; }
+  .chips li:nth-child(4n+2) { background: #fbd9cb; }
+  .chips li:nth-child(4n+3) { background: #f7d6de; }
+  .chips li:nth-child(4n+4) { background: #e5dcf0; }
+
+  @media (max-width: 860px) {
+    .about { grid-template-columns: 1fr; }
+    .about__facts { grid-template-columns: 1fr 1fr; }
+  }
+</style>

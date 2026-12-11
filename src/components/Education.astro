@@ -1,0 +1,54 @@
+---
+import { education, skills } from "../data/content";
+---
+
+<section id="education" class="section edu">
+  <div class="reveal">
+    <p class="eyebrow">Education</p>
+    <h2 class="h2">Learning<br />across borders</h2>
+  </div>
+
+  <ol class="edu__list">
+    {education.map((d) => (
+      <li class="edu__item reveal">
+        <p class="edu__period">{d.period} · {d.place}</p>
+        <h3 class="edu__degree">{d.degree}</h3>
+        <p class="edu__school">{d.school}</p>
+        <p class="edu__note">{d.note}</p>
+      </li>
+    ))}
+  </ol>
+
+  <div class="skills">
+    {skills.map((s) => (
+      <div class="skills__col reveal">
+        <h3>{s.title}</h3>
+        <ul>{s.items.map((i) => <li>{i}</li>)}</ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .edu { display: grid; gap: clamp(40px, 6vw, 80px); }
+  .edu__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .edu__item {
+    display: grid; align-content: start; gap: 10px;
+    padding: 28px; border-radius: var(--radius); background: var(--sand);
+  }
+  .edu__period { font-size: 14px; color: var(--ink-soft); }
+  .edu__degree { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+  .edu__school { font-weight: 500; font-size: 16px; }
+  .edu__note { color: var(--ink-soft); font-size: 15px; }
+
+  .skills {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+    padding-top: 40px; border-top: 1px solid rgba(58, 40, 54, .15);
+  }
+  .skills__col h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; }
+  .skills__col li { padding: 4px 0; color: var(--ink-soft); }
+
+  @media (max-width: 860px) {
+    .edu__list, .skills { grid-template-columns: 1fr; }
+  }
+</style>

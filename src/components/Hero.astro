@@ -1,0 +1,89 @@
+---
+import Arrow from "./Arrow.astro";
+import { hero } from "../data/content";
+import { url } from "../lib/url";
+---
+
+<header class="frame">
+  <section class="card hero" aria-label="Introduction">
+    <img
+      class="hero__photo"
+      src={url("/photos/laura-1.webp")}
+      alt="Laura Hebrant, smiling, arms crossed in front of a large fig plant"
+      fetchpriority="high"
+    />
+    <div class="hero__tint" aria-hidden="true"></div>
+
+    <h1 class="hero__title display">
+      {hero.title.map((line, i) => (
+        <span class="hero__line" style={`--i:${i}`}>
+          {line}
+          {i === hero.title.length - 1 && (
+            <a href="#intro" class="arrow-btn hero__arrow" aria-label="Discover Laura">
+              <Arrow />
+            </a>
+          )}
+        </span>
+      ))}
+    </h1>
+
+    <ul class="hero__keywords">
+      {hero.keywords.map((k) => <li>{k}</li>)}
+    </ul>
+  </section>
+</header>
+
+<style>
+  .hero {
+    min-height: min(92svh, 960px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--pad);
+    color: var(--butter);
+    isolation: isolate;
+  }
+  .hero__photo {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: 55% 30%;
+    z-index: -2;
+  }
+  /* Étalonnage sunset : voile chaud + assombrissement léger à gauche pour la lisibilité */
+  .hero__tint {
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(100deg, rgba(77, 54, 80, .55) 0%, rgba(77, 54, 80, .15) 55%, transparent 80%),
+      linear-gradient(180deg, rgba(244, 169, 140, .35), rgba(196, 176, 220, .35));
+    mix-blend-mode: multiply;
+  }
+  .hero__title {
+    font-size: clamp(3.2rem, 10.5vw, 10rem);
+    max-width: 11ch;
+  }
+  .hero__line {
+    display: block;
+    animation: rise .9s cubic-bezier(.2, .7, .2, 1) both;
+    animation-delay: calc(var(--i) * 120ms);
+  }
+  .hero__arrow { width: .5em; vertical-align: .08em; margin-left: .12em; }
+  .hero__keywords {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 16px;
+    font-size: clamp(1rem, 2.2vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    max-width: 1000px;
+    margin-top: 48px;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(30px); } }
+
+  @media (max-width: 640px) {
+    .hero { min-height: 88svh; }
+    .hero__photo { object-position: 60% 25%; }
+    .hero__keywords { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>

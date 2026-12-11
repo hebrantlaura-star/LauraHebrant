@@ -1,0 +1,127 @@
+/* =============================================================
+   Laura Hebrant · Portfolio
+   Palette « sunset pastel » : crème, pêche, abricot, rose, lilas,
+   et un mauve crépuscule pour les blocs sombres.
+   ============================================================= */
+
+:root {
+  /* Fonds */
+  --cream: #fbf3ea;       /* cadre de page */
+  --sand: #f5e6d8;        /* surfaces douces */
+  --dusk: #4d3650;        /* bloc sombre (crépuscule) */
+  --dusk-2: #5f4462;
+
+  /* Accents sunset */
+  --butter: #fde4b8;
+  --apricot: #f9c79b;
+  --peach: #f4a98c;
+  --rose: #eba3b3;
+  --lilac: #c4b0dc;
+
+  /* Texte */
+  --ink: #3a2836;
+  --ink-soft: #7a6373;
+  --on-dusk: #fbeee3;
+
+  --sunset: linear-gradient(120deg, var(--butter) 0%, var(--apricot) 30%, var(--peach) 55%, var(--rose) 78%, var(--lilac) 100%);
+
+  --font: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+
+  --frame: clamp(12px, 3vw, 40px);   /* marge autour des grandes cartes */
+  --pad: clamp(20px, 4vw, 56px);     /* padding intérieur des cartes */
+  --radius: clamp(14px, 1.6vw, 24px);
+  --max: 1440px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+/* --- Carte pleine largeur dans le cadre crème --- */
+.card {
+  max-width: var(--max);
+  margin: 0 auto var(--frame);
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+}
+.frame { padding: var(--frame) var(--frame) 0; }
+
+.section {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(64px, 10vw, 140px) var(--pad);
+}
+
+/* Titres : gros, serrés, comme l'inspi */
+.display {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+.h2 {
+  font-weight: 600;
+  font-size: clamp(2.4rem, 6vw, 5.5rem);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.eyebrow {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Bouton rond avec flèche (repris de l'inspi) */
+.arrow-btn {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(48px, 5vw, 76px);
+  min-width: 44px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--dusk);
+  flex-shrink: 0;
+  transition: transform .3s ease;
+}
+.arrow-btn svg { width: 42%; height: 42%; }
+.arrow-btn:hover { transform: rotate(45deg); }
+
+.link-underline {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.skip-link {
+  position: absolute; left: -9999px; top: 8px;
+  background: var(--dusk); color: var(--on-dusk);
+  padding: 10px 16px; border-radius: 8px; z-index: 100;
+}
+.skip-link:focus { left: 8px; }
+
+:focus-visible { outline: 2px solid var(--peach); outline-offset: 3px; }
+
+/* Révélation douce au scroll (seulement si JS tourne) */
+.js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+.js .reveal.is-visible { opacity: 1; transform: none; }

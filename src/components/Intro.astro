@@ -1,0 +1,68 @@
+---
+import Arrow from "./Arrow.astro";
+import { site, nav, intro } from "../data/content";
+---
+
+<section id="intro" class="frame">
+  <div class="card intro">
+    <div class="intro__top">
+      <p class="intro__mark">{site.firstName.toUpperCase()}</p>
+      <nav aria-label="Main">
+        <ul class="intro__nav">
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="intro__bio">
+        {intro.map((p) => <p>{p}</p>)}
+        <a href="#contact" class="link-underline intro__cta">Get in touch</a>
+      </div>
+    </div>
+
+    <h2 class="intro__name display reveal">
+      <span>{site.firstName}</span>
+      <span class="intro__last">
+        {site.lastName}
+        <a href="#about" class="arrow-btn" aria-label="About Laura"><Arrow /></a>
+      </span>
+    </h2>
+  </div>
+</section>
+
+<style>
+  .intro {
+    background: var(--dusk);
+    color: var(--on-dusk);
+    padding: var(--pad);
+    min-height: min(90svh, 900px);
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: 64px;
+  }
+  .intro__top {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.6fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .intro__mark { font-weight: 700; letter-spacing: .02em; }
+  .intro__nav { display: grid; gap: 2px; font-size: 16px; }
+  .intro__nav a { display: inline-block; padding: 8px 0; min-height: 40px; opacity: .85; transition: opacity .2s; }
+  .intro__nav a:hover { opacity: 1; }
+  .intro__bio { display: grid; gap: 20px; font-size: clamp(1.05rem, 1.6vw, 1.4rem); line-height: 1.35; max-width: 34ch; }
+  .intro__cta { justify-self: start; padding: 10px 0; font-weight: 500; }
+
+  .intro__name {
+    font-size: clamp(4rem, 15vw, 14rem);
+    /* Dégradé sunset sur le grand nom */
+    background: var(--sunset);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .intro__name span { display: block; }
+  .intro__last { display: flex !important; align-items: flex-end; gap: .12em; }
+  .intro__last .arrow-btn { width: .32em; margin-bottom: .14em; }
+
+  @media (max-width: 860px) {
+    .intro__top { grid-template-columns: 1fr 1fr; }
+    .intro__bio { grid-column: 1 / -1; }
+  }
+</style>
