@@ -36,7 +36,7 @@ import { url } from "../lib/url";
       <p>© {new Date().getFullYear()} {site.name} · {site.location}</p>
       <ul>
         <li><a href={url("/about-me/")} class="link-underline">About me</a></li>
-        {site.socials.map((s) => <li><a href={s.href} class="link-underline">{s.label}</a></li>)}
+        {site.socials.map((s) => <li><a href={s.href} class="link-underline" target="_blank" rel="noopener">{s.label}</a></li>)}
       </ul>
     </div>
   </div>
