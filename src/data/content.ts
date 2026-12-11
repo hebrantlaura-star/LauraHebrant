@@ -14,23 +14,18 @@ export const site = {
     "International business graduate bringing warmth, curiosity and a sense of adventure to every team she joins.",
   location: "Paris, France",
   email: "hebrantlaura@gmail.com", // À CONFIRMER : adresse à afficher publiquement
+  // Numéro du CV (ancien) : À CONFIRMER
+  phone: "+33 6 85 60 49 74",
+  phoneHref: "tel:+33685604974",
   socials: [
     { label: "LinkedIn", href: "#" }, // À COMPLÉTER : URL LinkedIn
   ],
 };
 
-export const nav = [
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Education", href: "#education" },
-  { label: "Contact", href: "#contact" },
-];
-
-// --- Hero : grande accroche sur la photo + 3 mots-clés en bas ---
+// --- Hero : prénom en haut de la photo + 3 mots-clés en bas ---
+// (provisoire : la page d'arrivée sera revue avec une nouvelle inspi)
 export const hero = {
-  // Une ligne par élément. À VALIDER avec Laura.
-  title: ["Curious.", "Adaptable.", "Always outside."],
-  keywords: ["Business Development", "Communication", "Conservation"],
+  keywords: ["Business Development", "Communication", "Sustainability"],
 };
 
 // --- Bloc présentation (carte crépuscule avec le grand nom) ---

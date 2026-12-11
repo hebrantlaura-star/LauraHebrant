@@ -1,20 +1,19 @@
 ---
 import Arrow from "./Arrow.astro";
-import { site, nav, intro } from "../data/content";
+import { site, intro } from "../data/content";
 ---
 
 <section id="intro" class="frame">
   <div class="card intro">
     <div class="intro__top">
       <p class="intro__mark">{site.firstName.toUpperCase()}</p>
-      <nav aria-label="Main">
-        <ul class="intro__nav">
-          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-        </ul>
-      </nav>
+      <ul class="intro__nav" aria-label="Contact">
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href={site.phoneHref}>{site.phone}</a></li>
+        {site.socials.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
+      </ul>
       <div class="intro__bio">
         {intro.map((p) => <p>{p}</p>)}
-        <a href="#contact" class="link-underline intro__cta">Get in touch</a>
       </div>
     </div>
 
@@ -44,11 +43,10 @@ import { site, nav, intro } from "../data/content";
     align-items: start;
   }
   .intro__mark { font-weight: 700; letter-spacing: .02em; }
-  .intro__nav { display: grid; gap: 2px; font-size: 16px; }
+  .intro__nav { display: grid; gap: 2px; font-size: 16px; overflow-wrap: anywhere; }
   .intro__nav a { display: inline-block; padding: 8px 0; min-height: 40px; opacity: .85; transition: opacity .2s; }
   .intro__nav a:hover { opacity: 1; }
   .intro__bio { display: grid; gap: 20px; font-size: clamp(1.05rem, 1.6vw, 1.4rem); line-height: 1.35; max-width: 34ch; }
-  .intro__cta { justify-self: start; padding: 10px 0; font-weight: 500; }
 
   .intro__name {
     font-size: clamp(4rem, 15vw, 14rem);
